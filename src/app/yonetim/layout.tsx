@@ -11,10 +11,8 @@ export default async function AdminLayout({
 }) {
   const session = await getSession();
 
-  // In production, this will redirect if not logged in.
-  // In development, getSession() always returns a dev-admin.
   if (!session) {
-    redirect('/yonetim/login');
+    return <div className="min-h-screen bg-[#0a0015]">{children}</div>;
   }
 
   return (

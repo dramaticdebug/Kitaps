@@ -8,24 +8,13 @@ const JWT_SECRET = new TextEncoder().encode(
 export interface AdminUser {
   id: string;
   username: string;
-  role: string;
+  display_name?: string;
 }
 
 /**
- * ⚠️ DEV MODE: Authentication is bypassed in development.
- * In production, it checks for a secure HttpOnly JWT cookie.
+ * Checks for a secure HttpOnly JWT cookie to get the current session.
  */
 export async function getSession(): Promise<AdminUser | null> {
-  // 1. DEVELOPMENT BYPASS
-  if (process.env.NODE_ENV === 'development') {
-    return {
-      id: 'dev-admin',
-      username: 'admin',
-      role: 'admin'
-    };
-  }
-
-  // 2. PRODUCTION JWT CHECK
   const cookieStore = cookies();
   const token = cookieStore.get('auth_token')?.value;
 

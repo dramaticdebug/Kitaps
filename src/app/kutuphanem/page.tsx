@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Library, BookOpen } from 'lucide-react';
 import BookCard from '@/components/BookCard';
+import BookDetailModal from '@/components/BookDetailModal';
 import { useEffect, useState } from 'react';
 
 interface Book {
@@ -10,7 +11,8 @@ interface Book {
   title: string;
   description: string;
   coverImage: string;
-  author: { name: string };
+  Author?: { name: string };
+  author?: { name: string };
 }
 
 const placeholderLibrary: Book[] = [
@@ -43,12 +45,25 @@ const placeholderLibrary: Book[] = [
 export default function KutuphanemPage() {
   const [books, setBooks] = useState<Book[]>(placeholderLibrary);
 
+  const [selectedBook, setSelectedBook] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   useEffect(() => {
     fetch('/api/books')
       .then(res => res.json())
       .then(data => { if (data.length > 0) setBooks(data); })
       .catch(() => {});
   }, []);
+
+  const handleBookClick = (book: any) => {
+    setSelectedBook({
+      ...book,
+      authorName: getAuthorName(book)
+    });
+    setIsModalOpen(true);
+  };
+
+  const getAuthorName = (book: Book) => book.Author?.name || book.author?.name || '';
 
   return (
     <div className="pt-28 pb-20 px-6">
@@ -73,7 +88,15 @@ export default function KutuphanemPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {books.map((book, i) => (
-            <BookCard key={book.id} title={book.title} description={book.description} coverImage={book.coverImage} authorName={book.author.name} index={i} />
+            <BookCard 
+              key={book.id} 
+              title={book.title} 
+              description={book.description} 
+              coverImage={book.coverImage} 
+              authorName={getAuthorName(book)} 
+              onClick={() => handleBookClick(book)}
+              index={i} 
+            />
           ))}
         </div>
         {books.length === 0 && (
@@ -82,6 +105,11 @@ export default function KutuphanemPage() {
             <p>Kütüphane henüz boş.</p>
           </div>
         )}
+        <BookDetailModal 
+          isOpen={isModalOpen} 
+          onClose={() => setIsModalOpen(false)} 
+          book={selectedBook} 
+        />
       </div>
     </div>
   );

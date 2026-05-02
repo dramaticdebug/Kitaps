@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Star, BookOpen } from 'lucide-react';
 import BookCard from '@/components/BookCard';
+import BookDetailModal from '@/components/BookDetailModal';
 import { useEffect, useState } from 'react';
 
 interface RecBook {
@@ -10,7 +11,8 @@ interface RecBook {
   title: string;
   description: string;
   coverImage: string;
-  recommendedBy: { name: string };
+  Author?: { name: string };
+  recommendedBy?: { name: string };
 }
 
 const placeholderRecs: RecBook[] = [
@@ -43,12 +45,25 @@ const placeholderRecs: RecBook[] = [
 export default function OnerilerPage() {
   const [recs, setRecs] = useState<RecBook[]>(placeholderRecs);
 
+  const [selectedBook, setSelectedBook] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   useEffect(() => {
     fetch('/api/recommended')
       .then(res => res.json())
       .then(data => { if (data.length > 0) setRecs(data); })
       .catch(() => {});
   }, []);
+
+  const handleBookClick = (book: any) => {
+    setSelectedBook({
+      ...book,
+      authorName: `${getRecommenderName(book)} önerir`
+    });
+    setIsModalOpen(true);
+  };
+
+  const getRecommenderName = (rec: RecBook) => rec.Author?.name || rec.recommendedBy?.name || '';
 
   return (
     <div className="pt-28 pb-20 px-6">
@@ -64,7 +79,15 @@ export default function OnerilerPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {recs.map((rec, i) => (
-            <BookCard key={rec.id} title={rec.title} description={rec.description} coverImage={rec.coverImage} authorName={`${rec.recommendedBy.name} önerir`} index={i} />
+            <BookCard 
+              key={rec.id} 
+              title={rec.title} 
+              description={rec.description} 
+              coverImage={rec.coverImage} 
+              authorName={`${getRecommenderName(rec)} önerir`} 
+              onClick={() => handleBookClick(rec)}
+              index={i} 
+            />
           ))}
         </div>
         {recs.length === 0 && (
@@ -73,6 +96,11 @@ export default function OnerilerPage() {
             <p>Henüz öneri eklenmemiş.</p>
           </div>
         )}
+        <BookDetailModal 
+          isOpen={isModalOpen} 
+          onClose={() => setIsModalOpen(false)} 
+          book={selectedBook} 
+        />
       </div>
     </div>
   );

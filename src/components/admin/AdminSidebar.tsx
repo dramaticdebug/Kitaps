@@ -8,14 +8,15 @@ import {
   BookOpen, 
   Star, 
   MessageSquare, 
-  Settings,
   LogOut,
-  ChevronRight
+  ChevronRight,
+  PenTool
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const menuItems = [
   { id: 'dashboard', label: 'Panel', icon: LayoutDashboard, href: '/yonetim' },
+  { id: 'writing', label: 'Yaz Bakalım', icon: PenTool, href: '/yonetim/yaz-bakalim' },
   { id: 'books', label: 'Kitaplarım', icon: BookOpen, href: '/yonetim/kitaplar' },
   { id: 'recommendations', label: 'Öneriler', icon: Star, href: '/yonetim/oneriler' },
   { id: 'messages', label: 'Mesajlar', icon: MessageSquare, href: '/yonetim/mesajlar' },
@@ -23,6 +24,15 @@ const menuItems = [
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/yonetim/login';
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
+  };
 
   return (
     <aside className="w-64 h-screen fixed left-0 top-0 z-50 flex flex-col border-r border-white/10 bg-black/40 backdrop-blur-xl">
@@ -63,20 +73,14 @@ export default function AdminSidebar() {
       </nav>
 
       <div className="p-4 border-t border-white/10">
-        <button className="flex items-center gap-3 w-full px-4 py-3 text-gray-400 hover:text-red-400 hover:bg-red-500/5 rounded-xl transition-all duration-300 group">
+        <button 
+          onClick={handleLogout}
+          className="flex items-center gap-3 w-full px-4 py-3 text-gray-400 hover:text-red-400 hover:bg-red-500/5 rounded-xl transition-all duration-300 group"
+        >
           <LogOut size={20} className="group-hover:-translate-x-1 transition-transform" />
           <span className="font-medium text-sm">Çıkış Yap</span>
         </button>
       </div>
-      
-      {/* ⚠️ DEV MODE INDICATOR */}
-      {process.env.NODE_ENV === 'development' && (
-        <div className="absolute bottom-20 left-4 right-4 p-3 rounded-lg bg-orange-500/10 border border-orange-500/20">
-          <p className="text-[10px] text-orange-400 text-center font-medium uppercase tracking-tight">
-            ⚠️ Dev Mode: Auth Bypassed
-          </p>
-        </div>
-      )}
     </aside>
   );
 }

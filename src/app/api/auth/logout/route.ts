@@ -1,15 +1,14 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { getTokenCookieOptions } from '@/lib/auth';
 
 export async function POST() {
-  const cookieOpts = getTokenCookieOptions();
-  const response = NextResponse.json({ success: true });
-  response.cookies.set(cookieOpts.name, '', {
-    httpOnly: cookieOpts.httpOnly,
-    secure: cookieOpts.secure,
-    sameSite: cookieOpts.sameSite,
-    path: cookieOpts.path,
+  const cookieOptions = getTokenCookieOptions();
+  
+  cookies().set(cookieOptions.name, '', {
+    ...cookieOptions,
     maxAge: 0,
   });
-  return response;
+
+  return NextResponse.json({ success: true });
 }

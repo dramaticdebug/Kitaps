@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Plus, Trash2, Edit2, X, Save, Image as ImageIcon } from 'lucide-react';
+import { Plus, Trash2, Edit2, X, Save, Image as ImageIcon, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function KitapYonetimPage() {
@@ -43,14 +43,18 @@ export default function KitapYonetimPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formData.authorId) {
+      alert('Lütfen bir yazar seçin.');
+      return;
+    }
     try {
       const url = '/api/books';
-      const method = 'POST'; // We can extend this to PUT later
+      const method = editingBook ? 'PUT' : 'POST';
 
       const response = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(editingBook ? { ...formData, id: editingBook.id } : formData),
       });
 
       if (response.ok) {
@@ -65,8 +69,16 @@ export default function KitapYonetimPage() {
 
   const deleteBook = async (id: string) => {
     if (!confirm('Bu kitabı silmek istediğinize emin misiniz?')) return;
-    // We'll need a DELETE route, but for now we'll just alert or simulate
-    alert('Silme işlemi için API rotası henüz eklenmedi.');
+    try {
+      const response = await fetch(`/api/books?id=${id}`, {
+        method: 'DELETE',
+      });
+      if (response.ok) {
+        fetchData();
+      }
+    } catch (error) {
+      alert('Silme işlemi başarısız oldu.');
+    }
   };
 
   return (
@@ -79,6 +91,7 @@ export default function KitapYonetimPage() {
         <button 
           onClick={() => {
             setEditingBook(null);
+            setFormData({ title: '', description: '', coverImage: '', purchaseUrl: '', authorId: '' });
             setIsModalOpen(true);
           }}
           className="px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-2xl flex items-center gap-2 transition-all shadow-lg shadow-purple-600/20 active:scale-95"
@@ -106,7 +119,7 @@ export default function KitapYonetimPage() {
               
               <div className="flex-1 min-w-0">
                 <h3 className="text-lg font-bold text-white truncate">{book.title}</h3>
-                <p className="text-sm text-purple-400 font-semibold">{book.Author?.name}</p>
+                <p className="text-sm text-purple-400 font-semibold">{book.Author?.name || book.author?.name}</p>
                 <p className="text-xs text-white/40 line-clamp-1 mt-1">{book.description}</p>
               </div>
 
@@ -114,7 +127,13 @@ export default function KitapYonetimPage() {
                 <button 
                   onClick={() => {
                     setEditingBook(book);
-                    setFormData(book);
+                    setFormData({
+                      title: book.title,
+                      description: book.description,
+                      coverImage: book.coverImage,
+                      purchaseUrl: book.purchaseUrl || '',
+                      authorId: book.authorId
+                    });
                     setIsModalOpen(true);
                   }}
                   className="p-2 rounded-xl bg-white/5 text-white/60 hover:text-white hover:bg-white/10 transition-all"
@@ -177,15 +196,26 @@ export default function KitapYonetimPage() {
                    </div>
                    <div className="space-y-2">
                      <label className="text-sm font-semibold text-white/60">Yazar</label>
-                     <select 
-                       required
-                       value={formData.authorId}
-                       onChange={(e) => setFormData({...formData, authorId: e.target.value})}
-                       className="w-full bg-[#1a0030] border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500/50"
-                     >
-                       <option value="">Seçiniz...</option>
-                       {authors.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                     </select>
+                     <div className="grid grid-cols-2 gap-3">
+                       {[
+                         { id: '9e4831d6-53fa-4d26-92de-d3928c7df399', name: 'Korkak Şair' },
+                         { id: 'a0909f9b-a239-4a88-aa10-0d9ae2aca12f', name: 'Müzeyyen' }
+                       ].map((author) => (
+                         <button
+                           key={author.id}
+                           type="button"
+                           onClick={() => setFormData({ ...formData, authorId: author.id })}
+                           className={`px-4 py-3 rounded-xl text-sm font-bold transition-all duration-300 border flex items-center justify-center gap-2 ${
+                             formData.authorId === author.id
+                               ? 'bg-purple-600/20 border-purple-500 text-white shadow-lg shadow-purple-500/20'
+                               : 'bg-white/5 border-white/10 text-white/40 hover:bg-white/10'
+                           }`}
+                         >
+                           <User size={14} className={formData.authorId === author.id ? 'text-purple-400' : 'text-white/20'} />
+                           {author.name}
+                         </button>
+                       ))}
+                     </div>
                    </div>
                  </div>
 

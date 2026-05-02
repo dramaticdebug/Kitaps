@@ -3,14 +3,16 @@
 import { motion } from 'framer-motion';
 import { BookOpen, User } from 'lucide-react';
 import BookCard from '@/components/BookCard';
-import { useEffect, useState } from 'react';
+import BookDetailModal from '@/components/BookDetailModal';
+import { useState, useEffect } from 'react';
 
 interface Book {
   id: string;
   title: string;
   description: string;
   coverImage: string;
-  author: { name: string };
+  Author?: { name: string };
+  author?: { name: string };
 }
 
 // Fallback placeholder books
@@ -62,6 +64,8 @@ const placeholderBooks: Book[] = [
 export default function KitaplarimPage() {
   const [books, setBooks] = useState<Book[]>(placeholderBooks);
   const [filter, setFilter] = useState<string>('all');
+  const [selectedBook, setSelectedBook] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     fetch('/api/books')
@@ -74,7 +78,17 @@ export default function KitaplarimPage() {
       });
   }, []);
 
-  const filtered = filter === 'all' ? books : books.filter(b => b.author.name === filter);
+  const handleBookClick = (book: any) => {
+    setSelectedBook({
+      ...book,
+      authorName: getAuthorName(book)
+    });
+    setIsModalOpen(true);
+  };
+
+  const getAuthorName = (book: Book) => book.Author?.name || book.author?.name || '';
+
+  const filtered = filter === 'all' ? books : books.filter(b => getAuthorName(b) === filter);
 
   return (
     <div className="pt-28 pb-20 px-6">
@@ -131,7 +145,8 @@ export default function KitaplarimPage() {
               title={book.title}
               description={book.description}
               coverImage={book.coverImage}
-              authorName={book.author.name}
+              authorName={getAuthorName(book)}
+              onClick={() => handleBookClick(book)}
               index={i}
             />
           ))}
@@ -143,6 +158,12 @@ export default function KitaplarimPage() {
             <p>Henüz kitap eklenmemiş.</p>
           </div>
         )}
+
+        <BookDetailModal 
+          isOpen={isModalOpen} 
+          onClose={() => setIsModalOpen(false)} 
+          book={selectedBook} 
+        />
       </div>
     </div>
   );
